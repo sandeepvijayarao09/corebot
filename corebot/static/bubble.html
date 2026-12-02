@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corebot Bubble</title>
+<style>
+  /* The bubble: a round avatar that floats over every app. Click it to show the
+     conversation below it, click again to shrink back. Drag it anywhere.
+     Made for the desktop app's transparent window; in a normal browser tab it
+     just stays open. */
+  :root { --panel: #ffffff; --ink: #141821; --muted: #657084; --line: #e1e5eb; --me: #2f5bea; --bot: #eef1f6;
+          --ring: #8a93a4; }
+  @media (prefers-color-scheme: dark) {
+    :root { --panel: #161b24; --ink: #e7eaf0; --muted: #8a93a4; --line: #2a3140; --me: #4d74ff; --bot: #222936; }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden;
+               font: 14px/1.4 system-ui, -apple-system, sans-serif; color: var(--ink); user-select: none; }
+  body.thinking { --ring: #d39a2e; }  body.listening { --ring: #0f9d6b; }  body.speaking { --ring: #3d6bff; }
+
+  #head { position: absolute; top: 12px; left: 50%; translate: -50% 0; width: 72px; height: 72px; padding: 0;
+          border: 0; border-radius: 50%; overflow: hidden; cursor: grab; z-index: 2; background: #151a24;
+          box-shadow: 0 0 0 2px var(--ring), 0 4px 14px #0006; transition: box-shadow .3s; }
+  #head:active { cursor: grabbing; }
+  #head img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; display: block;
+              pointer-events: none; }
+  #dot { position: absolute; top: 12px; left: calc(50% + 22px); width: 16px; height: 16px; border-radius: 50%;
+         background: #e5484d; border: 2px solid #fff; z-index: 3; pointer-events: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    body.thinking #head, body.listening #head, body.speaking #head { animation: pulse 1s ease-in-out infinite alternate; }
+  }
+  @keyframes pulse { to { box-shadow: 0 0 0 3px var(--ring), 0 0 22px var(--ring); } }
+
+  /* Hang up: on the avatar during a call, so it's there even when the bubble is shut. */
+  #hang { position: absolute; top: 60px; left: calc(50% + 12px); width: 28px; height: 28px; border-radius: 50%;
+          border: 2px solid #fff; background: #d93a3a; color: #fff; font-size: 14px; line-height: 1; padding: 0;
+          cursor: pointer; z-index: 4; display: none; }
+  body.incall #hang { display: block; }
+  #live { min-height: 0; padding: 0 12px; color: var(--muted); font-style: italic; font-size: 13px; }
+  #live:not(:empty) { padding: 4px 12px 6px; }
+  #panel { position: absolute; top: 96px; left: 8px; right: 8px; bottom: 8px; display: flex; flex-direction: column;
+           border-radius: 18px; background: var(--panel); border: 1px solid var(--line);
+           box-shadow: 0 8px 28px #0005; overflow: hidden; -webkit-backdrop-filter: blur(16px);
+           backdrop-filter: blur(16px); }
+  body.small #panel { display: none; }
+  .bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px;
+         border-bottom: 1px solid var(--line); font-weight: 600; }
+  .bar span { font-weight: 400; color: var(--muted); font-size: 12px; }
+  .bar button { border: 0; background: none; color: var(--muted); font: inherit; cursor: pointer; padding: 2px 6px;
+                border-radius: 6px; }
+  .bar button:hover { background: var(--line); color: var(--ink); }
+  .bar button[aria-pressed="true"] { color: #0f9d6b; font-weight: 600; }
+  #log { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 6px;
+         user-select: text; }
+  .msg { max-width: 85%; padding: 7px 11px; border-radius: 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .me { align-self: flex-end; background: var(--me); color: #fff; border-bottom-right-radius: 5px; }
+  .bot { align-self: flex-start; background: var(--bot); border-bottom-left-radius: 5px; }
+  .sys { align-self: center; color: var(--muted); font-size: 12px; text-align: center; }
+  form { display: flex; gap: 6px; padding: 8px; border-top: 1px solid var(--line); }
+  #text { flex: 1; font: inherit; color: inherit; background: var(--bot); border: 0; border-radius: 999px;
+          padding: 8px 12px; outline: none; }
+  #text:focus { box-shadow: 0 0 0 2px var(--me); }
+  form button { border: 0; border-radius: 50%; width: 34px; height: 34px; background: var(--me); color: #fff;
+                font-size: 16px; cursor: pointer; }
+</style>
+</head>
+<body class="small">
+<button id="head" title="Click to open or close · drag to move" aria-label="Corebot"><img src="/avatar.webp" alt=""></button>
+<div id="dot" hidden></div>
+<button id="hang" title="Hang up" aria-label="Hang up">✕</button>
+<section id="panel">
+  <div class="bar">Corebot <span id="status"></span>
+    <span><button id="screen" title="Send a picture of your screen with every message" hidden>Screen: off</button><button id="call" title="Talk with Corebot" hidden>Call</button><button id="full" title="Open the full voice page">Open</button><button id="quit" title="Close the bubble" hidden>✕</button></span>
+  </div>
+  <div id="log"></div>
+  <div id="live"></div>
+  <form id="form">
+    <input id="text" placeholder="Message Corebot…" autocomplete="off">
+    <button aria-label="Send">↑</button>
+  </form>
+</section>
+<script>
+  const $ = (id) => document.getElementById(id);
+  // The desktop app adds window.bubble (move, resize, quit). Without it this is
+  // a plain page that stays open.
+  const app = window.bubble;
+  let open = false, lastId = 0, seenId = 0, busy = false;
+  if (app) $("quit").hidden = false;
+
+  function setOpen(value) {
+    open = value;
+    document.body.classList.toggle("small", !open);
+    if (open) { seenId = lastId; $("dot").hidden = true; }
+    app?.expand(open);
+    if (open) { $("log").scrollTop = $("log").scrollHeight; $("text").focus(); }
+  }
+
+  // Click toggles; dragging more than a few pixels moves the window instead.
+  let drag = null;
+  $("head").onpointerdown = (e) => { drag = { x: e.screenX, y: e.screenY, moved: false }; $("head").setPointerCapture(e.pointerId); };
+  $("head").onpointermove = (e) => {
+    if (!drag) return;
+    const dx = e.screenX - drag.x, dy = e.screenY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+    drag.moved = true;
+    if (app) app.move(dx, dy);
+    drag.x = e.screenX; drag.y = e.screenY;
+  };
+  $("head").onpointerup = () => { if (drag && !drag.moved) setOpen(!open); drag = null; };
+
+  // The same ongoing conversation as Personal mode on the voice page.
+  const SESSION = "personal";
+  function add(kind, text) {
+    const el = document.createElement("div");
+    el.className = "msg " + kind;
+    el.textContent = text;
+    $("log").append(el);
+    $("log").scrollTop = $("log").scrollHeight;
+  }
+  async function refresh() {
+    if (busy) return;
+    let page;
+    try { page = await (await fetch(`/history?session=${SESSION}&limit=100`)).json(); }
+    catch { $("status").textContent = "offline"; return; }
+    $("status").textContent = "";
+    const turns = page.turns || [];
+    const newest = turns.length ? turns[turns.length - 1].id : 0;
+    if (newest === lastId) return;
+    const first = lastId === 0;
+    lastId = newest;
+    if (first) seenId = newest;
+    $("log").replaceChildren();
+    turns.forEach(t => add(t.role === "user" ? "me" : "bot", t.text));
+    if (!turns.length) add("sys", "Say hi. This is the same conversation as Personal mode.");
+    // A new reply arrived (say, from the voice page) while the bubble was shut.
+    if (!open && newest > seenId && turns[turns.length - 1].role === "assistant") $("dot").hidden = false;
+    if (open) seenId = newest;
+  }
+
+  $("form").onsubmit = async (e) => {
+    e.preventDefault();
+    const text = $("text").value.trim();
+    if (!text || busy) return;
+    $("text").value = "";
+    add("me", text);
+    busy = true; document.body.classList.add("thinking"); $("status").textContent = "thinking…";
+    try {
+      const r = await fetch("/chat", { method: "POST", headers: { "Content-Type": "application/json" },
+                                       body: JSON.stringify({ message: text, session: SESSION, personal: true,
+                                                              files: await screenshot() }) });
+      const data = await r.json();
+      add(r.ok ? "bot" : "sys", r.ok ? data.reply : "Error: " + data.error);
+    } catch { add("sys", "Couldn't reach Corebot. Is it running?"); }
+    busy = false; document.body.classList.remove("thinking"); $("status").textContent = "";
+    refresh();
+  };
+  $("text").onkeydown = (e) => { if (e.key === "Escape") setOpen(false); };
+
+  // ---------- screen: a fresh picture of your screen with every message ----------
+  // The desktop app takes it (leaving the bubble out); a browser tab can't.
+  let seeScreen = false;
+  if (app?.snapshot) {
+    $("screen").hidden = false;
+    setScreen(localStorage.getItem("bubbleScreen") === "on");
+  }
+  function setScreen(on) {
+    seeScreen = on;
+    localStorage.setItem("bubbleScreen", on ? "on" : "off");
+    $("screen").textContent = on ? "Screen: on" : "Screen: off";
+    $("screen").setAttribute("aria-pressed", on);
+  }
+  $("screen").onclick = async () => {
+    if (seeScreen) return setScreen(false);
+    const shot = await app.snapshot();  // the first time, macOS asks for permission
+    if (shot.error) return add("sys", shot.error);
+    setScreen(true);
+    add("sys", "Corebot now sees your screen with every message.");
+  };
+  async function screenshot() {
+    if (!seeScreen) return [];
+    const shot = await app.snapshot();
+    if (shot.error) { add("sys", shot.error); setScreen(false); return []; }
+    return [shot.image];
+  }
+
+  // ---------- calls: tap Call, talk hands-free, hang up any time ----------
+  // The desktop app listens with Apple's speech recognition (window.bubble.listen);
+  // replies are spoken with a voice installed on this Mac.
+  let call = "off";  // off | thinking | listening | speaking
+  if (app?.listen) $("call").hidden = false;
+  function setCall(state, status = "") {
+    call = state;
+    document.body.classList.toggle("incall", state !== "off");
+    for (const s of ["thinking", "listening", "speaking"]) document.body.classList.toggle(s, state === s);
+    $("status").textContent = status;
+    $("call").textContent = state === "off" ? "Call" : "Hang up";
+  }
+  function voice() {
+    const voices = speechSynthesis.getVoices().filter(v => v.lang.startsWith("en"));
+    const saved = localStorage.getItem("voiceName") || "Samantha";
+    return voices.find(v => v.name === saved) || voices.find(v => v.lang === "en-US") || null;
+  }
+  async function say(message, extra) {
+    const r = await fetch("/chat", { method: "POST", headers: { "Content-Type": "application/json" },
+                                     body: JSON.stringify({ message, session: SESSION, personal: true, voice: true,
+                                                            files: extra?.greet ? [] : await screenshot(), ...extra }) });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error);
+    return data.reply;
+  }
+  async function startCall() {
+    setOpen(true);
+    setCall("thinking", "connecting…");
+    busy = true;
+    let hello = "Hey, I'm here.";
+    try { hello = await say("", { greet: true }); } catch {}
+    busy = false;
+    if (call !== "off") { add("bot", hello); speak(hello); }
+  }
+  function listen() {
+    spoken = "";
+    setCall("listening", "listening");
+    app.listen();
+  }
+
+  // Talking over Corebot stops it. It keeps listening while it speaks, so it
+  // also hears its own voice from the speakers: words that match what it's
+  // saying are its echo and are ignored.
+  let spoken = "";  // what Corebot is saying, or just said
+  const words = (text) => text.toLowerCase().match(/[a-z0-9']+/g) || [];
+  const STOP = new Set(["stop", "wait", "hold", "pause", "corebot", "sorry", "no"]);
+  function isEcho(heard) {
+    // Judge only what comes after any echo at the start.
+    const said = new Set(words(spoken));
+    const rest = words(withoutEcho(heard));
+    const fresh = rest.filter(w => !said.has(w));
+    if (fresh.some(w => STOP.has(w))) return false;
+    // Misheard echo, like "a way" for "away": the letters still match.
+    if (rest.length && words(spoken).join("").includes(rest.join(""))) return true;
+    return !(fresh.length >= 2 && fresh.length >= rest.length / 2);
+  }
+  function withoutEcho(heard) {
+    // Drop the start of what was heard if it's Corebot's own words.
+    const said = new Set(words(spoken));
+    const parts = heard.trim().split(/\s+/);
+    while (parts.length && words(parts[0]).every(w => said.has(w))) parts.shift();
+    return parts.join(" ");
+  }
+  app?.onHeard?.((m) => {
+    if (call !== "listening" && call !== "speaking") return;
+    if (m.error) { add("sys", m.error); return hangUp(); }
+    const heard = m.partial ?? m.final ?? "";
+    if (call === "speaking") {
+      if (isEcho(heard)) {
+        if (m.final !== undefined) app.listen();  // only its echo: keep listening
+        return;
+      }
+      setCall("listening", "listening");  // you talked over it
+      speechSynthesis.cancel();
+    }
+    if (m.partial !== undefined) $("live").textContent = withoutEcho(m.partial);
+    if (m.final !== undefined) {
+      $("live").textContent = "";
+      const text = withoutEcho(m.final);
+      text ? ask(text) : listen();  // nothing said: keep listening
+    }
+  });
+  async function ask(text) {
+    add("me", text);
+    setCall("thinking", "thinking…");
+    busy = true;
+    let reply;
+    try { reply = await say(text); } catch { reply = "I couldn't reach Corebot. Is it running?"; }
+    busy = false;
+    if (call !== "off") { add("bot", reply); speak(reply); }
+  }
+  function speak(text) {
+    spoken = text;
+    setCall("speaking", "speaking · talk to interrupt");
+    app.listen();  // listening the whole time, so you can interrupt
+    const u = new SpeechSynthesisUtterance(text);
+    u.voice = voice();
+    // Finished speaking: the same listener carries on.
+    u.onend = () => { if (call === "speaking") setCall("listening", "listening"); };
+    speechSynthesis.speak(u);
+  }
+  function hangUp() {
+    setCall("off");
+    app?.stopListening();
+    speechSynthesis.cancel();
+    $("live").textContent = "";
+    refresh();
+  }
+  $("call").onclick = () => call === "off" ? startCall() : hangUp();
+  $("hang").onclick = hangUp;
+  $("full").onclick = () => app ? app.openFull() : (location.href = "/voice");
+  $("quit").onclick = () => app?.quit();
+
+  refresh();
+  setInterval(refresh, 4000);
+  if (!app) setOpen(true);  // a normal tab has no window to shrink
+</script>
+</body>
+</html>

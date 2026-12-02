@@ -1,0 +1,7 @@
+data
+.venv
+.env
+tests
+deploy
+**/__pycache__
+desktop

@@ -1,0 +1,20 @@
+# docker compose up -d   (fill in .env first; see docs/deploy.md)
+services:
+  corebot:
+    build: .
+    restart: unless-stopped
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}             # company key, never a personal login
+      COREBOT_HOSTS: ${COREBOT_DOMAIN}                    # e.g. corebot.yourcompany.com
+      COREBOT_USER_HEADER: Cf-Access-Authenticated-User-Email
+    volumes:
+      - ./data:/app/data                                  # chat history, facts, screenshots
+    # No "ports:" on purpose: the only way in is through the tunnel below,
+    # so every request has passed your company sign-in first.
+
+  tunnel:
+    image: cloudflare/cloudflared:latest                  # pin a version once it works for you
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}

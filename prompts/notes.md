@@ -1,0 +1,1 @@
+Write meeting notes in Markdown from the transcript below. Speakers aren't labeled. Use these sections and drop any that would be empty: ## Summary (3 to 5 bullets), ## Decisions, ## Action items (as '- [ ] who: what, by when'), ## Open questions. Only include what was actually said. No title, no preamble.
