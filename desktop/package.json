@@ -1,8 +1,9 @@
 {
   "name": "corebot-bubble",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Corebot as a round floating bubble over every app",
+  "license": "MIT",
   "main": "main.js",
   "scripts": {
     "start": "electron ."

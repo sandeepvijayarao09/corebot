@@ -404,7 +404,19 @@ def test_server_pages_and_chat(serve_bot):
     voice_page = urllib.request.urlopen(base + "/voice").read()
     bubble = urllib.request.urlopen(base + "/bubble").read()
     assert b"Corebot Bubble" in bubble
-    assert b"SpeechRecognition" in voice_page
+    assert b'src="/voice.js"' in voice_page
+    voice_js = urllib.request.urlopen(base + "/voice.js")
+    assert voice_js.headers["Content-Type"].startswith("text/javascript")
+    assert b"SpeechRecognition" in voice_js.read()
+    # Every script and stylesheet the pages link to is served.
+    for name in ("chat", "voice", "bubble"):
+        css = urllib.request.urlopen(f"{base}/{name}.css")
+        assert css.headers["Content-Type"].startswith("text/css")
+    echo = urllib.request.urlopen(base + "/echo.js").read()
+    assert b"export function isEcho" in echo
+    theme = urllib.request.urlopen(base + "/theme.js").read()
+    assert b"corebotTheme" in theme
+    assert b'id="theme"' in voice_page
     avatar = urllib.request.urlopen(base + "/avatar.webp")
     assert avatar.headers["Content-Type"] == "image/webp"
     assert request(base + "/chat", {"message": "ping"})["reply"] == "pong"

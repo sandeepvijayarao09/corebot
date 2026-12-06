@@ -28,8 +28,8 @@ The panel has, from top to bottom:
 4. the **log**: what you said, what Corebot said, the meeting transcript and notes,
 5. the **message box**, with a paperclip for attachments.
 
-Below the panel are the settings: save notes automatically, voice, screen sharing, thinking in
-parallel, Pop out, and Memory.
+Below the panel are the settings: save notes automatically, voice, theme, screen sharing,
+thinking in parallel, Pop out, and Memory.
 Your choices are remembered in this browser.
 
 The avatar's glow tells you what's happening:
@@ -193,6 +193,18 @@ replies out loud, and listens again, like Personal mode on the voice page. The a
 while it listens, amber while it thinks and blue while it speaks, and what it's hearing appears
 in grey above the message box.
 
+While the call is on, the popped-out bubble shows the **call view**: what you said at the top,
+Corebot's reply in large type in the middle, and a glow at the bottom that's green while it
+listens, amber while it thinks and blue while it speaks. The controls along the bottom:
+
+| Button | Does |
+|---|---|
+| Screen (monitor icon) | Turns screen pictures on or off for every message (green when on) |
+| Chat (speech bubble) | Switches to the full chat with the message box, to type or scroll back. **Call view** in the header switches back |
+| Microphone (middle) | Mutes and unmutes your microphone. Red and grey ring when muted |
+| Speaker | Mutes Corebot's voice; replies still appear on screen and it keeps listening |
+| Red ✕ | Hangs up |
+
 **Interrupt** by just talking while it speaks: it stops and listens to you. It hears its own
 voice from the speakers too, so it ignores words that match what it's saying; "stop" or "wait"
 always interrupts. Headphones make this most reliable.
@@ -227,6 +239,13 @@ http://127.0.0.1:8787/bubble in any browser tab to see the same view, without ca
 - **Voice:** the dropdown lists every English voice Chrome offers, including Google's online
   voices. The default is Google US English. Picking one plays a short preview.
 - **Listening:** Chrome turns your speech into text with its online speech service.
+
+## Light and dark theme
+
+**Theme** in the settings picks **System** (the default: light or dark, following your
+computer), **Light** or **Dark**. The text chat page and a popped-out panel use the same choice,
+and other open Corebot pages switch at once. The desktop bubble keeps its own storage, so it
+follows your computer's setting.
 
 ## The text chat page and the terminal
 

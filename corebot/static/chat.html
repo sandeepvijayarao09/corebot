@@ -1,82 +1,31 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Corebot</title>
-<style>
-  :root { --bg: #f6f7f9; --panel: #fff; --ink: #161a22; --muted: #667085; --line: #e3e6eb; --me: #1f4fd8; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #0f1218; --panel: #171b23; --ink: #e8ebf0; --muted: #8b93a3; --line: #262c37; --me: #5b82ff; }
-  }
-  body { margin: 0 auto; max-width: 720px; padding: 0 16px; height: 100vh; display: flex; flex-direction: column;
-         background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, sans-serif; }
-  header { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); }
-  header a { color: var(--me); }
-  #log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px 0; }
-  .msg { max-width: 85%; padding: 10px 14px; border-radius: 14px; line-height: 1.5; white-space: pre-wrap; }
-  .me { align-self: flex-end; background: var(--me); color: #fff; }
-  .bot { align-self: flex-start; background: var(--panel); border: 1px solid var(--line); }
-  .tools { display: block; margin-top: 6px; font-size: .75rem; color: var(--muted); }
-  form { display: flex; gap: 8px; padding: 12px 0 18px; }
-  form label { display: flex; align-items: center; gap: 4px; font-size: .85rem; white-space: nowrap; }
-  details { margin-top: 6px; font-size: .8rem; opacity: .8; }
-  details p { margin: 6px 0 0; white-space: pre-wrap; }
-  input { flex: 1; font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
-          background: var(--panel); color: var(--ink); }
-  button { font: inherit; border: 0; border-radius: 10px; padding: 0 16px; background: var(--me); color: #fff; }
-</style>
-</head>
-<body>
-<header><b>Corebot</b><a href="/voice">Talk instead</a></header>
-<main id="log"></main>
-<form id="form">
-  <input id="text" placeholder="Message Corebot…" autocomplete="off" autofocus>
-  <label title="Three drafts at the same time, merged into one reply"><input type="checkbox" id="parallel"> parallel</label>
-  <button>Send</button>
-</form>
-<script>
-  const log = document.getElementById("log");
-  function add(cls, text, tools, drafts) {
-    const el = document.createElement("div");
-    el.className = "msg " + cls;
-    el.textContent = text;
-    if (tools && tools.length) {
-      const t = document.createElement("span");
-      t.className = "tools";
-      t.textContent = "tools: " + tools.join(", ");
-      el.append(t);
-    }
-    if (drafts && drafts.length) {
-      const d = document.createElement("details");
-      d.append(Object.assign(document.createElement("summary"), { textContent: `merged from ${drafts.length} parallel drafts` }));
-      drafts.forEach((t, i) => d.append(Object.assign(document.createElement("p"), { textContent: `${i + 1}. ${t}` })));
-      el.append(d);
-    }
-    log.append(el);
-    el.scrollIntoView();
-  }
-  // Show the conversation so far.
-  fetch("/history?session=web&limit=100").then(r => r.json())
-    .then(page => (page.turns || []).forEach(t => add(t.role === "user" ? "me" : "bot", t.text)))
-    .catch(() => {});
-  document.getElementById("form").onsubmit = async (e) => {
-    e.preventDefault();
-    const input = document.getElementById("text");
-    const text = input.value.trim();
-    if (!text) return;
-    input.value = "";
-    add("me", text);
-    try {
-      const r = await fetch("/chat", { method: "POST", headers: { "Content-Type": "application/json" },
-                                       body: JSON.stringify({ message: text, session: "web",
-                                                        parallel: document.getElementById("parallel").checked }) });
-      const data = await r.json();
-      add("bot", data.reply || "Error: " + data.error, data.tools, data.drafts);
-    } catch {
-      add("bot", "Couldn't reach Corebot. Is it running?");
-    }
-  };
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Corebot</title>
+    <link rel="stylesheet" href="/chat.css" />
+    <script src="/theme.js"></script>
+  </head>
+  <body>
+    <header>
+      <b>Corebot</b>
+      <a href="/voice">Talk instead</a>
+    </header>
+    <main id="log"></main>
+    <form id="form">
+      <input
+        id="text"
+        placeholder="Message Corebot…"
+        autocomplete="off"
+        autofocus
+      />
+      <label title="Three drafts at the same time, merged into one reply">
+        <input type="checkbox" id="parallel" />
+        parallel
+      </label>
+      <button>Send</button>
+    </form>
+    <script type="module" src="/chat.js"></script>
+  </body>
 </html>

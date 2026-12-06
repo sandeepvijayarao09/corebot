@@ -1,21 +1,20 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Corebot offline</title>
-<style>
-  html, body { margin: 0; height: 100%; background: transparent; font: 12px system-ui, sans-serif; }
-  button { position: absolute; top: 12px; left: 12px; width: 72px; height: 72px; border-radius: 50%; border: 0;
-           background: #3a4150; color: #fff; box-shadow: 0 4px 14px #0006; cursor: pointer; line-height: 1.2; }
-</style>
-</head>
-<body>
-<!-- Shown when the Corebot server isn't running. Retries every 5 seconds; right-click to quit. -->
-<button id="b" title="Corebot isn't running. Retrying… (right-click to quit)">Corebot<br>offline</button>
-<script>
-  setInterval(() => window.bubble.retry(), 5000);
-  document.getElementById("b").onclick = () => window.bubble.retry();
-  document.getElementById("b").oncontextmenu = () => window.bubble.quit();
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>Corebot offline</title>
+    <link rel="stylesheet" href="offline.css" />
+  </head>
+  <body>
+    <!-- Shown when the Corebot server isn't running. Retries every 5 seconds; right-click to quit. -->
+    <button
+      id="b"
+      title="Corebot isn't running. Retrying… (right-click to quit)"
+    >
+      Corebot
+      <br />
+      offline
+    </button>
+    <script src="offline.js"></script>
+  </body>
 </html>

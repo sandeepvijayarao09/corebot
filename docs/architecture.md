@@ -38,15 +38,19 @@ signed in with: a Claude subscription on your own computer, or an API key on a s
 | `corebot/llm.py` | ~195 | Runs `claude -p`, enforces a JSON reply shape, parses tool calls |
 | `corebot/tools.py` | ~100 | Safe calculator, current time, tool descriptions and runner |
 | `corebot/__main__.py` | ~50 | `python -m corebot` (terminal) and `python -m corebot serve` |
-| `corebot/static/voice.html` | ~550 | The voice page: both modes, history, Memory panel, composer, pop-out, speech |
-| `corebot/static/chat.html` | ~70 | The plain text chat page |
-| `corebot/static/bubble.html` | ~150 | The floating bubble: round avatar, conversation below it, message box |
-| `desktop/` | ~150 | Electron app that shows `/bubble` in a round, transparent, always-on-top window; `install-app.sh` builds `Corebot Bubble.app` |
+| `corebot/static/voice.*` | ~1,000 | The voice page (`.html`, `.css`, `.js`): both modes, history, Memory panel, composer, pop-out, speech |
+| `corebot/static/chat.*` | ~200 | The plain text chat page |
+| `corebot/static/bubble.*` | ~950 | The floating bubble: round avatar, conversation below it, calls, call view, screen |
+| `corebot/static/echo.js` | ~60 | Tells the user's voice from Corebot's own echo, so a call can be interrupted |
+| `corebot/static/theme.js` | ~65 | Light or dark theme for every page, set before the page is drawn |
+| `desktop/` | ~250 | Electron app that shows `/bubble` in a round, transparent, always-on-top window (`main.js`, `bounds.js`, `preload.js`); `install-app.sh` builds `Corebot Bubble.app` |
 | `desktop/listen/main.swift` | ~95 | `corebot-listen`: hears one sentence with Apple's speech recognition, prints JSON lines, exits |
 | `prompts/*.md` | — | Instructions: `system`, `personal`, `voice`, `meeting`, `notes`, `summary`, `greet` |
 
-The Python follows the [Google Python Style Guide](https://google.github.io/styleguide/pyguide.html),
-checked by ruff and mypy (see [development.md](development.md#code-style)).
+Every language follows its Google style guide (Python, JavaScript, HTML/CSS, shell, Swift),
+checked by `scripts/check.sh` (see [development.md](development.md#code-style)). Each page keeps
+structure, style and behaviour in separate `.html`, `.css` and `.js` files; the scripts are ES
+modules with no build step.
 
 ## One message, start to finish
 
@@ -165,14 +169,14 @@ Sessions keep conversations apart:
 
 ## The voice page
 
-`voice.html` is one file with no build step and no libraries. It uses these browser APIs:
+`voice.js` has no build step and no libraries. It uses these browser APIs:
 
 | Feature | Browser API | Notes |
 |---|---|---|
 | Speech to text | `SpeechRecognition` | Chrome's regular online speech service, English (US) |
 | Text to speech | `speechSynthesis` | Any English voice, online ones included; default Google US English |
 | Live call | `getUserMedia({audio})` | Held open during a call so Chrome treats the tab as a call (needed for automatic pop-out) |
-| Pop out | Document Picture-in-Picture | Moves the live `#card` element into the floating window and back; styles are copied over |
+| Pop out | Document Picture-in-Picture | Moves the live `#card` element into the floating window and back; the stylesheets are linked there too |
 | Automatic pop-out | `mediaSession` `enterpictureinpicture` handler | Chrome decides when to use it |
 | Screen awareness | `getDisplayMedia` | Asked once; each message grabs a frame from a hidden `<video>` as JPEG |
 | Attachments | `FileReader` → `data:` URLs | Sent in the JSON body |

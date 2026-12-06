@@ -35,7 +35,7 @@ It shows whether the service is running, the health check, and the last log line
 | Symptom | Fix |
 |---|---|
 | It only hears me on a video call | It hears your microphone. Use speakers instead of headphones so it can hear the others. |
-| It writes too many or too few notes | Adjust the rules in `MEETING` in `bot.py`. To review less often, raise the `2500` ms pause in `voice.html`. |
+| It writes too many or too few notes | Adjust the rules in `MEETING` in `bot.py`. To review less often, raise `MEETING_PAUSE_MS` in `voice.js`. |
 | "Nothing was heard in this meeting yet" | No transcript reached Corebot. Check the mic, and that the transcript appears in the log. |
 | Notes weren't saved | Check **Save notes when a meeting ends**, or press **Save notes**. Files are in `data/meetings/`. |
 

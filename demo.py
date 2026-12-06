@@ -10,7 +10,7 @@ import tempfile
 from corebot import bot as bot_lib
 
 TURNS = [
-    ("one", "Hi! I'm Sandeep. I'm vegetarian and I prefer metric units."),
+    ("one", "Hi! I'm Sam. I'm vegetarian and I prefer metric units."),
     ("one", "What's an 18% tip on a $64.50 bill, split 3 ways?"),
     ("one", "What time is it in Tokyo and in Boston?"),
     # A new session: Corebot still knows the saved facts.
@@ -24,10 +24,10 @@ def main() -> None:
     """Runs the demo conversation and prints each turn."""
     bot = bot_lib.Bot(db=Path(tempfile.mkdtemp()) / "demo.db")
     for session, text in TURNS:
-        result = bot.chat(session, "sandeep", text)
+        result = bot.chat(session, "sam", text)
         tools = ", ".join(result["tools"]) or "-"
         print(f"\nyou > {text}\nbot > {result['reply']}\n     tools: {tools}")
-    print("\nsaved facts:", bot.memory.facts("sandeep"))
+    print("\nsaved facts:", bot.memory.facts("sam"))
 
 
 if __name__ == "__main__":

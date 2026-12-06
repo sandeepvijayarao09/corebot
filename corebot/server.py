@@ -22,6 +22,12 @@ PAGES = {
     "/bubble": ("bubble.html", HTML),
     "/avatar.webp": ("avatar.webp", "image/webp"),
 }
+# Each page's stylesheet and script, plus the bubble's echo filter.
+for _name in ("chat", "voice", "bubble"):
+    PAGES[f"/{_name}.css"] = (f"{_name}.css", "text/css; charset=utf-8")
+    PAGES[f"/{_name}.js"] = (f"{_name}.js", "text/javascript; charset=utf-8")
+for _name in ("echo", "theme"):
+    PAGES[f"/{_name}.js"] = (f"{_name}.js", "text/javascript; charset=utf-8")
 STATIC = Path(__file__).resolve().parent / "static"
 HOSTS = set(os.environ.get("COREBOT_HOSTS", "127.0.0.1,localhost").split(","))
 # The header a sign-in proxy uses to say who is signed in (team mode only).

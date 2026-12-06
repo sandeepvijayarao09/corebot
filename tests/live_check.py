@@ -122,7 +122,9 @@ BASE = start(BOT)
 def pages_and_security() -> None:
     for path, marker in [
         ("/", b"Corebot"),
-        ("/voice", b">Personal</button>"),
+        ("/voice", b'data-mode="personal"'),
+        ("/voice.js", b"SpeechRecognition"),
+        ("/echo.js", b"export function isEcho"),
         ("/bubble", b"Corebot Bubble"),
         ("/health", None),
     ]:
@@ -361,7 +363,7 @@ def team_mode() -> None:
 
 def parallel_and_speech() -> None:
     # No on-device speech on the voice page.
-    _, page = call(BASE, "/voice")
+    _, page = call(BASE, "/voice.js")
     on_device = any(w in page for w in (b"processLocally", b"localService"))
     check("voice page uses no on-device speech", not on_device)
     check(

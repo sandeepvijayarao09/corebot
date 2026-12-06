@@ -1,0 +1,397 @@
+/* The bubble: a round avatar that floats over every app. Click it to show the
+   conversation below it, click again to shrink back. Drag it anywhere.
+   Made for the desktop app's transparent window; in a normal browser tab it
+   just stays open. */
+:root {
+  --panel: #ffffff;
+  --ink: #141821;
+  --muted: #657084;
+  --line: #e1e5eb;
+  --me: #2f5bea;
+  --bot: #eef1f6;
+  --ring: #8a93a4;
+}
+:root[data-theme='dark'] {
+  --panel: #161b24;
+  --ink: #e7eaf0;
+  --muted: #8a93a4;
+  --line: #2a3140;
+  --me: #4d74ff;
+  --bot: #222936;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  font:
+    14px/1.4 system-ui,
+    -apple-system,
+    sans-serif;
+  color: var(--ink);
+  user-select: none;
+}
+body.thinking {
+  --ring: #d39a2e;
+}
+body.listening {
+  --ring: #0f9d6b;
+}
+body.speaking {
+  --ring: #3d6bff;
+}
+
+#head {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  translate: -50% 0;
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  cursor: grab;
+  z-index: 2;
+  background: #151a24;
+  box-shadow:
+    0 0 0 2px var(--ring),
+    0 4px 14px #0006;
+  transition: box-shadow 0.3s;
+}
+#head:active {
+  cursor: grabbing;
+}
+#head img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 12%;
+  display: block;
+  pointer-events: none;
+}
+#dot {
+  position: absolute;
+  top: 12px;
+  left: calc(50% + 22px);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #e5484d;
+  border: 2px solid #fff;
+  z-index: 3;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body.thinking #head,
+  body.listening #head,
+  body.speaking #head {
+    animation: pulse 1s ease-in-out infinite alternate;
+  }
+}
+@keyframes pulse {
+  to {
+    box-shadow:
+      0 0 0 3px var(--ring),
+      0 0 22px var(--ring);
+  }
+}
+
+/* Hang up: on the avatar during a call, so it's there even when the bubble is shut. */
+#hang {
+  position: absolute;
+  top: 60px;
+  left: calc(50% + 12px);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: #d93a3a;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  z-index: 4;
+  display: none;
+}
+body.incall #hang {
+  display: block;
+}
+#live {
+  min-height: 0;
+  padding: 0 12px;
+  color: var(--muted);
+  font-style: italic;
+  font-size: 13px;
+}
+#live:not(:empty) {
+  padding: 4px 12px 6px;
+}
+#panel {
+  position: absolute;
+  top: 96px;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 28px #0005;
+  overflow: hidden;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+body.small #panel {
+  display: none;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+}
+.bar span {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 12px;
+}
+.bar button {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+.bar button:hover {
+  background: var(--line);
+  color: var(--ink);
+}
+.bar button[aria-pressed='true'] {
+  color: #0f9d6b;
+  font-weight: 600;
+}
+body.incall.chatview #back {
+  display: inline;
+}
+#log {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  user-select: text;
+}
+.msg {
+  max-width: 85%;
+  padding: 7px 11px;
+  border-radius: 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.me {
+  align-self: flex-end;
+  background: var(--me);
+  color: #fff;
+  border-bottom-right-radius: 5px;
+}
+.bot {
+  align-self: flex-start;
+  background: var(--bot);
+  border-bottom-left-radius: 5px;
+}
+.sys {
+  align-self: center;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+form {
+  display: flex;
+  gap: 6px;
+  padding: 8px;
+  border-top: 1px solid var(--line);
+}
+#text {
+  flex: 1;
+  font: inherit;
+  color: inherit;
+  background: var(--bot);
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 12px;
+  outline: none;
+}
+#text:focus {
+  box-shadow: 0 0 0 2px var(--me);
+}
+form button {
+  border: 0;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  background: var(--me);
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* The call view: shown in the popped-out bubble during a call. What you said sits at the top,
+   Corebot's reply fills the middle in large type, the controls sit at the bottom, and the glow
+   at the bottom takes the colour of the state (green listening, amber thinking, blue speaking). */
+body.muted {
+  --ring: #8a93a4;
+}
+#callview {
+  display: none;
+  position: relative;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+body.incall:not(.chatview) #callview {
+  display: flex;
+}
+body.incall:not(.chatview) #log,
+body.incall:not(.chatview) #live,
+body.incall:not(.chatview) #form {
+  display: none;
+}
+#callview::after {
+  content: '';
+  position: absolute;
+  inset: auto -20% -38% -20%;
+  height: 70%;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 100%,
+    color-mix(in srgb, var(--ring) 55%, transparent),
+    transparent 68%
+  );
+  transition: background 0.4s;
+}
+#cv-me {
+  align-self: flex-end;
+  margin: 14px 14px 0 40px;
+  padding: 7px 12px;
+  border-radius: 16px;
+  background: var(--bot);
+  font-size: 14px;
+  max-height: 4.4em;
+  overflow: hidden;
+}
+#cv-me:empty {
+  display: none;
+}
+#cv-me.live {
+  font-style: italic;
+  color: var(--muted);
+}
+#cv-reply {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 18px 8px;
+  font-size: 19px;
+  line-height: 1.45;
+  font-weight: 450;
+  letter-spacing: -0.005em;
+  user-select: text;
+  position: relative;
+  z-index: 1;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#cv-reply.waiting {
+  color: var(--muted);
+}
+.cv-controls {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px 14px;
+}
+.cv-controls button {
+  border: 0;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--panel) 70%, var(--line));
+}
+.cv-controls svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.round {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+#cv-screen[aria-pressed='true'] {
+  color: #0f9d6b;
+}
+/* In the call view the bottom controls take over, so the header keeps just the name and state. */
+body.incall:not(.chatview) #screen,
+body.incall:not(.chatview) #call {
+  display: none;
+}
+#status {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-left: 8px;
+  flex: 1;
+}
+.bar .actions {
+  display: flex;
+  white-space: nowrap;
+}
+#cv-mic {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--ring);
+  transition: box-shadow 0.3s;
+}
+#cv-mic svg {
+  width: 26px;
+  height: 26px;
+}
+#cv-mic[aria-pressed='false'] {
+  color: #d93a3a;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body.listening #cv-mic {
+    animation: pulse 1s ease-in-out infinite alternate;
+  }
+}
+#cv-end {
+  background: #d93a3a;
+  color: #fff;
+}
+.cv-left,
+.cv-right {
+  display: flex;
+  gap: 8px;
+}

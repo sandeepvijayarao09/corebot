@@ -1,0 +1,10 @@
+node_modules/
+.venv/
+data/
+corebot/static/*.js
+desktop/*.js
+tests/
+*.md
+*.json
+*.yaml
+uv.lock

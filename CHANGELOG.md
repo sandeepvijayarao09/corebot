@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 — 2026-12-06
+
+The first public release: the desktop bubble with calls, parallel thinking, and every language
+in Google style with tests.
 
 **Added**
 - **Desktop bubble** (`desktop/`, Electron 45): a round avatar floating over every app,
@@ -14,15 +17,33 @@
   Electron.
 - **Talk over the bubble to interrupt it.** It keeps listening while it speaks and stops when
   it hears you, ignoring its own voice from the speakers.
+- **Call view in the bubble**: during a call the popped-out bubble shows your words at the top,
+  the reply in large type, a glow in the state's colour, and controls for screen, chat, mic
+  mute, speaker mute and hang up.
 - **Screen in the bubble**: a Screen switch that sends a fresh picture of your screen (without
   the bubble) with every message, typed or spoken.
 - **Think in parallel**: three drafts written at the same time, each seeing the same session
   history from a different angle, then merged into one reply. On both pages and as `parallel` on
   `POST /chat`; the response lists the `drafts`. New prompts `draft.md` and `merge.md`.
-- 35 unit tests (from 31) and 49 live checks (from 41), covering parallel drafts, the speech
-  settings and the bubble page.
+- **Light and dark theme:** a Theme setting on the voice page (System, Light or Dark), shared by
+  the text chat page and the pop-out. System, the default, follows the computer as before.
+- **One command for every check:** `scripts/check.sh` runs formatting, lint, types and unit
+  tests for Python, JavaScript, HTML/CSS, shell and Swift (`--fix` formats first).
+- 29 JavaScript unit tests (`npm test`, Node's built-in runner) for telling the user's voice from
+  Corebot's echo, keeping the bubble window on screen, and the theme setting.
+- 35 Python unit tests (from 31) and 51 live checks (from 41), covering parallel drafts, the
+  speech settings, the bubble page and every page's scripts and stylesheets.
 
 **Changed**
+- **Google style in every language.** JavaScript follows the Google JavaScript Style Guide
+  (clang-format and ESLint with JSDoc), HTML and CSS the Google HTML/CSS guide (Prettier), shell
+  scripts the Google Shell guide (bash, `set -euo pipefail`, ShellCheck, shfmt) and Swift the
+  Google Swift guide (swift-format). See [docs/development.md](docs/development.md#code-style).
+- Each page's CSS and JavaScript moved out of its HTML into `chat`, `voice` and `bubble` `.css`
+  and `.js` files, served by the same server; the scripts are ES modules. The echo filter is now
+  its own module, `echo.js`, and the bubble window's sizing is `desktop/bounds.js`.
+- `demo.py` uses a neutral example user.
+- Released under the [MIT License](LICENSE).
 - **The avatar is now original.** `corebot/static/avatar.webp` was a film still of a real
   actor; it is replaced by a generated mark — a luminous orb resting in a lit cradle, drawn
   by `corebot/static/avatar-src/make-avatar.swift` from gradients and geometry alone, with no
